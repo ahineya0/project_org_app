@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}{{ tt(table) }}{% endblock %}
+{% block content %}
+<header class="studio-banner"><span class="studio-icon"><i class="bi bi-pencil-square" aria-hidden="true"></i></span><h1 class="h3 mb-3">{{ tt(table) }}: {{ t('add') if mode == 'create' else t('edit') }}</h1></header>
+<form method="post" class="studio-surface studio-entry card card-body"  novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% for i in range(pk|length) %}<input type="hidden" name="pk{{ i }}" value="{{ pk[i] }}">{% endfor %}
+  {% for f in fields %}
+  <div class="mb-3">
+    <label class="form-label" for="f_{{ f.name }}">{{ tc(f.name) }}{% if f.required %} <span class="text-danger">*</span>{% endif %}</label>
+    {% if f.kind == 'select' %}
+      <select class="form-select {{ 'is-invalid' if f.error }}" id="f_{{ f.name }}" name="{{ f.name }}" {{ 'disabled' if f.readonly }}>
+        <option value="">—</option>
+        {% for v, label in f.options %}<option value="{{ v }}" {{ 'selected' if v|string == f.value }}>{{ label }}</option>{% endfor %}
+      </select>
+    {% else %}
+      <input class="form-control {{ 'is-invalid' if f.error }}" id="f_{{ f.name }}" name="{{ f.name }}" value="{{ f.value }}"
+        type="{{ {'date': 'date', 'number': 'number', 'decimal': 'text'}.get(f.kind, 'text') }}"
+        {% if f.kind == 'decimal' %}inputmode="decimal"{% endif %}
+        {% if f.maxlen %}maxlength="{{ f.maxlen }}"{% endif %} {{ 'disabled' if f.readonly }}>
+    {% endif %}
+    {% if f.error %}<div class="invalid-feedback">{{ f.error }}</div>{% endif %}
+  </div>
+  {% endfor %}
+  <div class="d-flex gap-2">
+    <button class="btn btn-primary">{{ t('save') }}</button>
+    <a class="btn btn-secondary" href="{{ url_for('tables.list_view', table=table) }}">{{ t('cancel') }}</a>
+  </div>
+</form>
+{% endblock %}

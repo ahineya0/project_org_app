@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="{{ lang }}" data-bs-theme="{{ theme }}" data-cb="{{ 1 if colorblind else 0 }}" style="font-size: {{ font_size }}px">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ t('app_title') }}{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap-icons-1.11.3/font/bootstrap-icons.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='studio.css') }}">
+</head>
+<body>
+{% if user %}
+<nav class="studio-nav navbar navbar-expand-lg bg-body-tertiary border-bottom mb-4">
+  <div class="container-fluid">
+    <a class="navbar-brand fw-semibold" href="{{ url_for('main.index') }}"><span class="studio-brand-icon"><i class="bi bi-grid-1x2" aria-hidden="true"></i></span>{{ t('app_title') }}</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav" aria-controls="nav" aria-expanded="false" aria-label="{{ t('menu_home') }}">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="nav">
+      {# меню строится из прав пользователя: недоступные пункты просто не выводятся #}
+      <ul class="navbar-nav me-auto">
+        {% if ref_tables %}
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">{{ t('menu_refs') }}</a>
+          <ul class="dropdown-menu">
+            {% for n in ref_tables %}<li><a class="dropdown-item" href="{{ url_for('tables.list_view', table=n) }}">{{ tt(n) }}</a></li>{% endfor %}
+          </ul>
+        </li>
+        {% endif %}
+        {% if data_tables %}
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">{{ t('menu_data') }}</a>
+          <ul class="dropdown-menu scroll-menu">
+            {% for n in data_tables %}<li><a class="dropdown-item" href="{{ url_for('tables.list_view', table=n) }}">{{ tt(n) }}</a></li>{% endfor %}
+          </ul>
+        </li>
+        {% endif %}
+        {% if docs or can_sql %}
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">{{ t('menu_docs') }}</a>
+          <ul class="dropdown-menu scroll-menu">
+            {% for d in docs %}<li><a class="dropdown-item" href="{{ url_for('documents.show', doc_id=d.id) }}">{{ d[lang] }}</a></li>{% endfor %}
+            {% if can_sql %}<li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" href="{{ url_for('documents.sql_console') }}">{{ t('sql_console') }}</a></li>{% endif %}
+          </ul>
+        </li>
+        {% endif %}
+        {% if is_admin %}
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">{{ t('menu_admin') }}</a>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="{{ url_for('admin.users') }}">{{ t('users') }}</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('admin.journal') }}">{{ t('journal') }}</a></li>
+          </ul>
+        </li>
+        {% endif %}
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">{{ t('menu_misc') }}</a>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="{{ url_for('main.settings') }}">{{ t('settings') }}</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('main.change_password') }}">{{ t('change_password') }}</a></li>
+          </ul>
+        </li>
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">{{ t('menu_help') }}</a>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="{{ url_for('main.help_page') }}">{{ t('user_guide') }}</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('main.about') }}">{{ t('about') }}</a></li>
+          </ul>
+        </li>
+      </ul>
+      <form method="post" action="{{ url_for('auth.logout') }}" class="d-flex align-items-center gap-3">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <span class="small text-body-secondary">{{ user['логин'] }} ({{ user['роль_название_en'] if lang == 'en' else user['роль_название'] }})</span>
+        <button class="btn btn-outline-secondary btn-sm">{{ t('logout') }}</button>
+      </form>
+    </div>
+  </div>
+</nav>
+{% endif %}
+<main class="studio-shell container-fluid pb-5">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+      <div class="alert alert-{{ 'danger' if category == 'error' else category }} flash-{{ 'danger' if category == 'error' else category }}" role="alert">{{ message }}</div>
+    {% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+<script src="{{ url_for('static', filename='vendor/bootstrap.bundle.min.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

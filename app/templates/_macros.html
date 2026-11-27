@@ -1,0 +1,14 @@
+{# Таблица результата запроса. Колонки и строки приходят из БД как есть #}
+{% macro results(res) %}
+  <div class="table-responsive studio-table">
+    <table class="table table-striped table-hover table-sm align-middle">
+      <thead><tr>{% for c in res.columns %}<th>{{ c }}</th>{% endfor %}</tr></thead>
+      <tbody>
+      {% for r in res.rows %}
+        <tr>{% for c in res.columns %}<td>{{ '' if r[c] is none else r[c] }}</td>{% endfor %}</tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="text-body-secondary small">{{ t('rows_shown', n=res.rows|length) }}{% if res.cut %} — {{ t('rows_cut') }}{% endif %}</div>
+{% endmacro %}

@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+
+{% macro section(title, description, icon, items, href, kind) %}
+<article class="desk-card desk-card--{{ kind }}">
+  <header class="desk-card-heading">
+    <span class="desk-icon"><i class="bi {{ icon }}" aria-hidden="true"></i></span>
+    <h2>{{ t(title) }}</h2>
+    <span class="desk-count">{{ items|length }}</span>
+  </header>
+  <p>{{ t(description) }}</p>
+  <ul class="desk-shortcuts">
+    {% for item in items[:3] %}
+      {% if kind == 'docs' %}
+        {% set name = item[lang] %}
+        {% set endpoint = url_for('documents.show', doc_id=item.id) %}
+      {% else %}
+        {% set name = tt(item) %}
+        {% set endpoint = url_for('tables.list_view', table=item) %}
+      {% endif %}
+      <li><a href="{{ endpoint }}">{{ name }}<i class="bi bi-chevron-right" aria-hidden="true"></i></a></li>
+    {% endfor %}
+  </ul>
+  {% if href %}
+  <a class="desk-open" href="{{ href }}" aria-label="{{ t(title) }} — {{ t('open') }}">
+    {{ t('open') }} <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+  </a>
+  {% endif %}
+</article>
+{% endmacro %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='home.css') }}">
+<div class="project-desk">
+  <header class="desk-hero">
+    <div class="desk-intro">
+      <p class="desk-app">{{ t('app_title') }}</p>
+      <h1>{{ t('welcome') }},<br>{{ user['логин'] }}</h1>
+      <p class="desk-role">
+        <i class="bi bi-person-badge" aria-hidden="true"></i>
+        {{ t('your_role') }} · {{ user['роль_название_en'] if lang == 'en' else user['роль_название'] }}
+      </p>
+    </div>
+    <div class="desk-blueprint" aria-hidden="true">
+      <span class="desk-plan"></span>
+      <span class="desk-plan"></span>
+      <span class="desk-plan"></span>
+    </div>
+  </header>
+
+  <div class="desk-grid">
+    {% if data_tables %}
+      {{ section('menu_data', 'home_data', 'bi-table', data_tables, none, 'data') }}
+    {% endif %}
+    {% if ref_tables %}
+      {{ section('menu_refs', 'home_refs', 'bi-journal-bookmark', ref_tables, none, 'refs') }}
+    {% endif %}
+    {% if docs %}
+      {{ section('menu_docs', 'home_docs', 'bi-folder2-open', docs, url_for('documents.index'), 'docs') }}
+    {% endif %}
+  </div>
+  {% if work or docs or can_sql %}
+  <section class="desk-work" aria-labelledby="desk-work-title">
+    <h2 id="desk-work-title">{{ 'Workspace' if lang == 'en' else 'Рабочая сводка' }}</h2>
+    <div class="desk-work-grid">
+      {% if work %}
+      <article class="desk-panel">
+        <header class="desk-panel-head">
+          <h3>{{ tt(work.table) }}</h3>
+          <a class="desk-action" href="{{ url_for('tables.list_view', table=work.table) }}">
+            {{ 'View table' if lang == 'en' else 'Открыть таблицу' }}
+            <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+          </a>
+        </header>
+        {% if work.entries %}
+        <table class="desk-records">
+          <thead>
+            <tr>
+              <th scope="col">{{ 'Record' if lang == 'en' else 'Запись' }}</th>
+              {% if work.detail_field %}<th scope="col">{{ tc(work.detail_field) }}</th>{% endif %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for entry in work.entries %}
+            <tr>
+              <td>{% if entry.edit_url %}<a href="{{ entry.edit_url }}">{{ entry.title }}</a>{% else %}{{ entry.title }}{% endif %}</td>
+              {% if work.detail_field %}<td>{{ entry.detail if entry.detail is not none else '—' }}</td>{% endif %}
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <p class="desk-empty">{{ 'No records to display.' if lang == 'en' else 'Нет записей для отображения.' }}</p>
+        {% endif %}
+      </article>
+      {% endif %}
+      <aside class="desk-panel desk-actions">
+        <h3>{{ 'Quick actions' if lang == 'en' else 'Быстрые действия' }}</h3>
+        <ul class="desk-shortcuts">
+          {% if work %}
+            {% if can(work.table, 'c') %}
+            <li><a href="{{ url_for('tables.create', table=work.table) }}">{{ 'Add a record' if lang == 'en' else 'Добавить запись' }}<i class="bi bi-plus-lg" aria-hidden="true"></i></a></li>
+            {% endif %}
+          {% endif %}
+          {% if docs %}
+          <li><a href="{{ url_for('documents.index') }}">{{ 'Prepare a report' if lang == 'en' else 'Сформировать отчёт' }}<i class="bi bi-file-earmark-text" aria-hidden="true"></i></a></li>
+          {% endif %}
+          {% if can_sql %}
+          <li><a href="{{ url_for('documents.sql_console') }}">{{ t('sql_console') }}<i class="bi bi-terminal" aria-hidden="true"></i></a></li>
+          {% endif %}
+          <li><a href="{{ url_for('main.help_page') }}">{{ t('user_guide') }}<i class="bi bi-question-circle" aria-hidden="true"></i></a></li>
+        </ul>
+      </aside>
+    </div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

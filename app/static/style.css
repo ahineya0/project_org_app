@@ -1,0 +1,29 @@
+.scroll-menu { max-height: 70vh; overflow-y: auto; }
+
+/* Значок перед текстом сообщения: смысл не зависит только от цвета */
+.alert::before { font-weight: 700; margin-right: .5rem; }
+.flash-success::before { content: "✔"; }
+.flash-danger::before { content: "✖"; }
+.flash-warning::before { content: "!"; }
+
+/* Режим для дальтоников: палитра Окабе-Ито (синий/оранжевый вместо зелёного/красного) */
+html[data-cb="1"] {
+  --bs-success: #0072B2; --bs-success-rgb: 0, 114, 178;
+  --bs-danger: #D55E00;  --bs-danger-rgb: 213, 94, 0;
+  --bs-warning: #E69F00; --bs-warning-rgb: 230, 159, 0;
+  --bs-primary: #56B4E9; --bs-primary-rgb: 86, 180, 233;
+  --bs-link-color: #0072B2; --bs-link-color-rgb: 0, 114, 178;
+}
+html[data-cb="1"] .btn-success { --bs-btn-bg: #0072B2; --bs-btn-border-color: #0072B2; --bs-btn-hover-bg: #005a8e; --bs-btn-hover-border-color: #005a8e; --bs-btn-active-bg: #005a8e; }
+html[data-cb="1"] .btn-danger { --bs-btn-bg: #D55E00; --bs-btn-border-color: #D55E00; --bs-btn-hover-bg: #a84a00; --bs-btn-hover-border-color: #a84a00; --bs-btn-active-bg: #a84a00; }
+html[data-cb="1"] .btn-primary { --bs-btn-bg: #0072B2; --bs-btn-border-color: #0072B2; --bs-btn-hover-bg: #005a8e; --bs-btn-hover-border-color: #005a8e; --bs-btn-active-bg: #005a8e; }
+html[data-cb="1"] .btn-outline-danger { --bs-btn-color: #D55E00; --bs-btn-border-color: #D55E00; --bs-btn-hover-bg: #D55E00; --bs-btn-hover-border-color: #D55E00; }
+html[data-cb="1"] .btn-outline-primary { --bs-btn-color: #0072B2; --bs-btn-border-color: #0072B2; --bs-btn-hover-bg: #0072B2; --bs-btn-hover-border-color: #0072B2; }
+html[data-cb="1"] .alert-success { --bs-alert-bg: #d6e9f5; --bs-alert-border-color: #0072B2; --bs-alert-color: #003b5c; }
+html[data-cb="1"] .alert-danger { --bs-alert-bg: #f9e0cf; --bs-alert-border-color: #D55E00; --bs-alert-color: #6b2f00; }
+html[data-cb="1"] .alert-warning { --bs-alert-bg: #faecc8; --bs-alert-border-color: #E69F00; --bs-alert-color: #5c4000; }
+html[data-cb="1"][data-bs-theme="dark"] .alert-success { --bs-alert-bg: #0b2a3d; --bs-alert-color: #9fd3f2; }
+html[data-cb="1"][data-bs-theme="dark"] .alert-danger { --bs-alert-bg: #3d1d05; --bs-alert-color: #f5b88a; }
+html[data-cb="1"][data-bs-theme="dark"] .alert-warning { --bs-alert-bg: #3d2d05; --bs-alert-color: #f5d68a; }
+html[data-cb="1"] .invalid-feedback, html[data-cb="1"] .text-danger { color: #D55E00 !important; }
+html[data-cb="1"] .is-invalid { border-color: #D55E00 !important; }

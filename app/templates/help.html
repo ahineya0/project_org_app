@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block content %}
+<header class="studio-banner"><span class="studio-icon"><i class="bi bi-book" aria-hidden="true"></i></span><h1 class="h3 mb-3">{{ t('user_guide') }}</h1></header>
+<div class="studio-help">
+{% if lang == 'en' %}
+<section class="studio-surface studio-help-topic"><h2 class="h5">Signing in and out</h2>
+<p>Enter your login and password on the start page. Use <b>Log out</b> in the top right corner to leave; you return to the sign-in page.</p></section>
+<section class="studio-surface studio-help-topic"><h2 class="h5">Menu</h2>
+<p>The menu shows only the sections allowed for your role. <b>References</b> and <b>Data</b> open tables; <b>Documents</b> opens ready reports and, for some roles, an SQL field; <b>Misc</b> holds settings and password change.</p></section>
+<section class="studio-surface studio-help-topic"><h2 class="h5">Working with tables</h2>
+<p>Click a column title to sort (click again to reverse). Type text in the search box to filter rows. <b>Add</b> opens a form with default values; fields marked with * are required. <b>Edit</b> changes a record; <b>Delete</b> asks for confirmation first.</p></section>
+<section class="studio-surface studio-help-topic"><h2 class="h5">Documents</h2>
+<p>Choose a document, fill in its parameters and press <b>Run</b>. The result can be saved as CSV or Excel.</p></section>
+<section class="studio-surface studio-help-topic"><h2 class="h5">Settings</h2>
+<p>Language, light/dark theme, font size and a color-blind-friendly palette are saved for your account.</p></section>
+<section class="studio-surface studio-help-topic"><h2 class="h5">Common problems</h2>
+<ul><li>"Wrong login or password" — check the keyboard layout and Caps Lock.</li>
+<li>"Cannot delete: record is used" — remove or change the dependent records first.</li>
+<li>Access denied — your role has no right to this action; contact the administrator.</li></ul></section>
+{% else %}
+<section class="studio-surface studio-help-topic"><h2 class="h5">Вход и выход</h2>
+<p>На начальной странице введите логин и пароль. Для выхода нажмите <b>Выйти</b> в правом верхнем углу, откроется окно входа.</p></section>
+<section class="studio-surface studio-help-topic"><h2 class="h5">Меню</h2>
+<p>В меню показаны только разделы, доступные вашей роли. <b>Справочники</b> и <b>Данные</b> открывают таблицы, <b>Документы</b> — готовые отчёты (и поле для SQL у некоторых ролей), <b>Разное</b> — настройки и смену пароля.</p></section>
+<section class="studio-surface studio-help-topic"><h2 class="h5">Работа с таблицами</h2>
+<p>Нажмите на заголовок столбца для сортировки (повторное нажатие меняет направление). Поле поиска фильтрует строки. Кнопка <b>Добавить</b> открывает форму со значениями по умолчанию, поля со звёздочкой обязательны. <b>Изменить</b> правит запись, <b>Удалить</b> сначала спрашивает подтверждение.</p></section>
+<section class="studio-surface studio-help-topic"><h2 class="h5">Документы</h2>
+<p>Выберите документ, заполните параметры и нажмите <b>Выполнить</b>. Результат можно выгрузить в CSV или Excel.</p></section>
+<section class="studio-surface studio-help-topic"><h2 class="h5">Настройки</h2>
+<p>Язык, светлая или тёмная тема, размер шрифта и палитра для дальтоников сохраняются в вашей учётной записи.</p></section>
+<section class="studio-surface studio-help-topic"><h2 class="h5">Частые проблемы</h2>
+<ul><li>«Неверный логин или пароль» — проверьте раскладку и Caps Lock.</li>
+<li>«Нельзя удалить: запись используется» — сначала удалите или измените зависимые записи.</li>
+<li>«Доступ запрещён» — у вашей роли нет права на это действие, обратитесь к администратору.</li></ul></section>
+{% endif %}
+<p class="studio-help-note text-body-secondary small">{{ t('guide_note') }}</p>
+</div>
+{% endblock %}

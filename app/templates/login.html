@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="studio-login">
+  <div class="studio-login-inner">
+    <div class="studio-surface card shadow-sm border-0">
+      <div class="card-body p-4 p-md-5">
+
+        <div class="studio-banner studio-login-head">
+          <div class="studio-icon">
+            <i class="bi bi-shield-lock fs-4"></i>
+          </div>
+          <h1 class="h4 mb-1">{{ t('app_title') }}</h1>
+          <p class="studio-banner-subtitle">{{ t('login_title') }}</p>
+        </div>
+
+        <form method="post" novalidate>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+          <div class="mb-3">
+            <label class="form-label" for="login">{{ t('login') }}</label>
+            <input class="form-control {% if errors and errors.login %}is-invalid{% endif %}"
+                   id="login" name="login"
+                   value="{{ form.login if form else '' }}"
+                   required autofocus
+                   autocomplete="username"
+                   maxlength="64">
+            {% if errors and errors.login %}
+              <div class="invalid-feedback">{{ errors.login }}</div>
+            {% endif %}
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label" for="password">{{ t('password') }}</label>
+            <div class="input-group has-validation">
+              <input class="form-control {% if errors and errors.password %}is-invalid{% endif %}"
+                     id="password" name="password" type="password"
+                     required autocomplete="current-password"
+                     maxlength="128">
+              <button class="btn btn-outline-secondary" type="button"
+                      id="togglePwd" aria-label="{{ 'Show password' if lang == 'en' else 'Показать пароль' }}" aria-pressed="false">
+                <i class="bi bi-eye"></i>
+              </button>
+              {% if errors and errors.password %}
+                <div class="invalid-feedback">{{ errors.password }}</div>
+              {% endif %}
+            </div>
+          </div>
+
+          <button class="btn btn-primary w-100 py-2">{{ t('sign_in') }}</button>
+        </form>
+
+        <div class="d-flex justify-content-center gap-2 mt-4 small">
+          {% for code in ['ru', 'en'] %}
+            {% set active = (g.lang or 'ru') == code %}
+            <a href="{{ url_for('main.set_lang', code=code) }}"
+               class="text-decoration-none px-2 py-1 rounded
+                      {{ 'bg-primary-subtle text-primary fw-semibold' if active else 'text-body-secondary' }}">
+              {{ code|upper }}
+            </a>
+          {% endfor %}
+        </div>
+
+      </div>
+    </div>
+    <p class="text-center text-body-tertiary small mt-3 mb-0">© Мустафин АВТ-414 </p>
+  </div>
+</div>
+
+<script>
+  document.getElementById('togglePwd').addEventListener('click', (e) => {
+    const pwd = document.getElementById('password');
+    const icon = e.currentTarget.querySelector('i');
+    const show = pwd.type === 'password';
+    pwd.type = show ? 'text' : 'password';
+    e.currentTarget.setAttribute('aria-pressed', String(show));
+    icon.classList.toggle('bi-eye', !show);
+    icon.classList.toggle('bi-eye-slash', show);
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import results with context %}
+{% block content %}
+<header class="studio-banner"><span class="studio-icon"><i class="bi bi-file-earmark-bar-graph" aria-hidden="true"></i></span><h1 class="h4 mb-3">{{ doc[lang] }}</h1></header>
+<form method="get" class="studio-surface card card-body mb-3">
+  <input type="hidden" name="_run" value="1">
+  <div class="row g-3 align-items-end">
+    {% for p in doc.params %}
+    <div class="col-md-3">
+      <label class="form-label" for="p_{{ p.name }}">{{ t(p.label) }}{% if p.required %} <span class="text-danger">*</span>{% endif %}</label>
+      {% if p.type == 'select' %}
+        <select class="form-select {{ 'is-invalid' if errs.get(p.name) }}" id="p_{{ p.name }}" name="{{ p.name }}">
+          <option value="">—</option>
+          {% for v, label in selects[p.name] %}<option value="{{ v }}" {{ 'selected' if v|string == shown[p.name] }}>{{ label }}</option>{% endfor %}
+        </select>
+      {% elif p.type == 'choice' %}
+        <select class="form-select" id="p_{{ p.name }}" name="{{ p.name }}">
+          <option value="">—</option>
+          {% for c in p.choices %}<option value="{{ c }}" {{ 'selected' if c == shown[p.name] }}>{{ c }}</option>{% endfor %}
+        </select>
+      {% else %}
+        <input class="form-control {{ 'is-invalid' if errs.get(p.name) }}" id="p_{{ p.name }}" name="{{ p.name }}"
+               type="{{ 'date' if p.type == 'date' else 'number' }}" value="{{ shown[p.name] }}">
+      {% endif %}
+      {% if errs.get(p.name) %}<div class="invalid-feedback">{{ errs[p.name] }}</div>{% endif %}
+    </div>
+    {% endfor %}
+    <div class="col-auto d-flex gap-2">
+      <button class="btn btn-primary">{{ t('run') }}</button>
+      {% if run and result and not result.error %}
+        <button class="btn btn-outline-secondary" name="export" value="csv">CSV</button>
+        <button class="btn btn-outline-secondary" name="export" value="xlsx">Excel</button>
+      {% endif %}
+    </div>
+  </div>
+</form>
+{% if result %}
+  {% if result.error %}<div class="alert alert-danger">{{ result.error }}</div>
+  {% elif not result.rows %}<div class="alert alert-info">{{ t('no_data') }}</div>
+  {% else %}
+    {{ results(result) }}
+    {% if result.total is not none %}<div class="fw-semibold">{{ t('total_sum') }} ({{ result.total_name }}): {{ result.total }}</div>{% endif %}
+  {% endif %}
+{% endif %}
+{% endblock %}

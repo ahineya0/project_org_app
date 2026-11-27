@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="studio-about">
+  <header class="studio-banner"><span class="studio-icon"><i class="bi bi-info-lg" aria-hidden="true"></i></span><h1>{{ t('app_title') }}</h1></header>
+  <div class="studio-surface studio-about-body">
+  <p class="text-body-secondary mb-2">{{ t('about_text') }}</p>
+  <dl class="row mb-0">
+    <dt class="col-5">{{ t('about_version') }}</dt><dd class="col-7">1.0</dd>
+    <dt class="col-5">{{ t('about_stack') }}</dt><dd class="col-7">Python, Flask, PostgreSQL, Bootstrap</dd>
+    <dt class="col-5">{{ t('about_variant') }}</dt><dd class="col-7">16</dd>
+    <dt class="col-5">{{ t('about_author') }}</dt><dd class="col-7">Mustafin Konstantin (mustafin.2024@stud.nstu.ru)</dd>
+  </dl>
+</div></div>
+{% endblock %}

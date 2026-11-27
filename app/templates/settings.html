@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-md-8 col-lg-6">
+
+    <div class="studio-banner"><span class="studio-icon"><i class="bi bi-sliders2" aria-hidden="true"></i></span>
+      <h1 class="h3 mb-0">{{ t('settings') }}</h1>
+    </div>
+
+    <form method="post" class="studio-surface card border-0 shadow-sm">
+      <div class="card-body p-4">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="row g-3">
+          <div class="col-sm-6">
+            <label class="form-label" for="lang">
+              <i class="bi bi-translate me-1 text-body-secondary"></i>{{ t('set_lang') }}
+            </label>
+            <select class="form-select" id="lang" name="lang">
+              <option value="ru" {{ 'selected' if user['язык'] == 'ru' }}>Русский</option>
+              <option value="en" {{ 'selected' if user['язык'] == 'en' }}>English</option>
+            </select>
+          </div>
+
+          <div class="col-sm-6">
+            <label class="form-label" for="font_size">
+              <i class="bi bi-fonts me-1 text-body-secondary"></i>{{ t('set_font') }}
+            </label>
+            <select class="form-select" id="font_size" name="font_size">
+              {% for s in font_sizes %}
+                <option value="{{ s }}" {{ 'selected' if user['размер_шрифта'] == s }}>{{ s }} px</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="col-12">
+            <label class="form-label">
+              <i class="bi bi-circle-half me-1 text-body-secondary"></i>{{ t('set_theme') }}
+            </label>
+            <div class="btn-group w-100" role="group">
+              <input type="radio" class="btn-check" name="theme" id="theme-light" value="light"
+                     {{ 'checked' if user['тема'] == 'light' }}>
+              <label class="btn btn-outline-secondary" for="theme-light">
+                <i class="bi bi-sun me-1"></i>{{ t('theme_light') }}
+              </label>
+
+              <input type="radio" class="btn-check" name="theme" id="theme-dark" value="dark"
+                     {{ 'checked' if user['тема'] == 'dark' }}>
+              <label class="btn btn-outline-secondary" for="theme-dark">
+                <i class="bi bi-moon-stars me-1"></i>{{ t('theme_dark') }}
+              </label>
+            </div>
+          </div>
+
+          <div class="col-12">
+            <div class="form-check form-switch p-3 rounded bg-body-tertiary">
+              <input class="form-check-input ms-0 me-2" type="checkbox" role="switch"
+                     id="cb" name="colorblind" {{ 'checked' if user['режим_дальтоников'] }}>
+              <label class="form-check-label fw-medium" for="cb">
+                <i class="bi bi-eye me-1 text-body-secondary"></i>{{ t('set_cb') }}
+              </label>
+              <div class="form-text ms-0">{{ t('set_cb_hint') }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-footer bg-body border-0 d-flex justify-content-end p-3">
+        <button class="btn btn-primary px-4">
+          <i class="bi bi-check2 me-1"></i>{{ t('save') }}
+        </button>
+      </div>
+    </form>
+
+  </div>
+</div>
+{% endblock %}
