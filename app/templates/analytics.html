@@ -1,0 +1,169 @@
+{% extends 'base.html' %}
+{% block title %}{{ ui.title }}{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='analytics.css') }}">
+<section class="analytics">
+<header class="studio-banner">
+  <span class="studio-icon"><i class="bi bi-bar-chart-line" aria-hidden="true"></i></span>
+  <h1>{{ ui.title }}</h1>
+  <button class="btn btn-outline-secondary ms-auto" id="pdf" disabled>{{ ui.pdf }}</button>
+</header>
+<form class="studio-surface analytics-filters" id="period">
+    <div><label class="form-label small mb-0" for="f_from">{{ ui['from'] }}</label>
+      <input class="form-control form-control-sm" type="date" id="f_from" value="{{ date_from }}"></div>
+    <div><label class="form-label small mb-0" for="f_to">{{ ui.to }}</label>
+      <input class="form-control form-control-sm" type="date" id="f_to" value="{{ date_to }}"></div>
+    <button class="btn btn-primary btn-sm" id="apply">{{ ui.apply }}</button>
+    <div class="form-check ms-2"><input class="form-check-input" type="checkbox" id="auto">
+      <label class="form-check-label small" for="auto">{{ ui.auto }}</label></div>
+</form>
+<div class="alert alert-danger d-none" role="alert" id="err"></div>
+<p class="analytics-hint">{{ ui.hint }}</p>
+<div class="analytics-tools">
+<ul class="nav nav-pills" role="tablist">
+  {% for key, name in tabs %}
+  <li class="nav-item"><button class="nav-link {{ 'active' if key == active_tab }}" role="tab" id="choice_{{ key }}" aria-controls="tab_{{ key }}" aria-selected="{{ 'true' if key == active_tab else 'false' }}" data-bs-toggle="tab" data-bs-target="#tab_{{ key }}" type="button">{{ name }}</button></li>
+  {% endfor %}
+</ul><small id="stamp"></small></div>
+<div class="tab-content">
+  {% for key, name in tabs %}
+  <div class="tab-pane fade {{ 'show active' if key == active_tab }}" role="tabpanel" aria-labelledby="choice_{{ key }}" id="tab_{{ key }}">
+    <div class="analytics-grid">
+      {% for c in charts if c.tab == key %}
+      <article class="studio-surface analytics-chart">
+        <header><h2 id="title_{{ c.id }}">{{ c.title }}</h2>
+          <button class="btn btn-outline-secondary btn-sm png" disabled data-id="{{ c.id }}" aria-label="{{ ui.png }} — {{ c.title }}">{{ ui.png }}</button>
+        </header>
+        <div class="analytics-plot"><canvas id="c_{{ c.id }}" role="img" aria-labelledby="title_{{ c.id }}"></canvas></div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/chart.umd.js') }}"></script>
+<script src="{{ url_for('static', filename='vendor/jspdf.umd.min.js') }}"></script>
+<script>
+const UI = {{ ui|tojson }};
+const SPECS = {{ charts|tojson }};
+const root = document.documentElement;
+const dark = root.dataset.bsTheme === 'dark';
+// в режиме для дальтоников - палитра Окабе-Ито
+const COLORS = root.dataset.cb === '1'
+  ? ['#0072B2', '#E69F00', '#009E73', '#D55E00', '#CC79A7', '#56B4E9', '#F0E442', '#999999']
+  : ['#0d6efd', '#fd7e14', '#198754', '#dc3545', '#6f42c1', '#20c997', '#ffc107', '#6c757d'];
+Chart.defaults.color = dark ? '#dee2e6' : '#212529';
+Chart.defaults.borderColor = dark ? 'rgba(255,255,255,.15)' : 'rgba(0,0,0,.1)';
+Chart.defaults.font.size = 13;
+
+// фон под графиком: нужен, чтобы PNG и PDF не получались с прозрачным фоном
+const bgPlugin = {id: 'bg', beforeDraw(c) {
+  const x = c.ctx; x.save(); x.globalCompositeOperation = 'destination-over';
+  x.fillStyle = getComputedStyle(document.body).getPropertyValue('--bs-body-bg').trim() || (dark ? '#212529' : '#ffffff'); x.fillRect(0, 0, c.width, c.height); x.restore();
+}};
+// надпись, если данных нет
+const emptyPlugin = {id: 'empty', afterDraw(c) {
+  const d = c.data.datasets[0];
+  if (d && d.data.length) return;
+  const x = c.ctx; x.save(); x.textAlign = 'center'; x.fillStyle = Chart.defaults.color; x.font = '16px sans-serif';
+  x.fillText(UI.no_data, c.width / 2, c.height / 2); x.restore();
+}};
+
+function config(s, exp) {   // exp = true: график для экспорта (фиксированный размер, без анимации)
+  const pie = s.type === 'pie' || s.type === 'doughnut', horiz = s.type === 'barh';
+  const options = {
+    responsive: !exp, maintainAspectRatio: false, animation: exp || matchMedia('(prefers-reduced-motion: reduce)').matches ? false : undefined, devicePixelRatio: exp ? 1 : undefined,
+    plugins: {title: {display: exp, text: s.title, font: {size: 16}}, legend: {display: pie}},
+    onHover: (e, els) => { e.native.target.style.cursor = (s.link && els.length) ? 'pointer' : 'default'; },
+    onClick: (e, els, chart) => {  // детализация: переход к записям, которые образуют элемент диаграммы
+      if (s.link && els.length) location.href = s.link.replace('{label}', encodeURIComponent(chart.data.labels[els[0].index]));
+    },
+  };
+  if (!pie) {
+    options.scales = {x: {title: {display: true, text: s.x}}, y: {title: {display: true, text: s.y}}};
+    options.scales[horiz ? 'x' : 'y'].beginAtZero = true;
+    if (horiz) options.indexAxis = 'y';
+  }
+  return {
+    type: horiz ? 'bar' : s.type,
+    data: {labels: [], datasets: [{label: s.series, data: [], backgroundColor: pie ? COLORS : COLORS[0],
+                                   borderColor: s.type === 'line' ? COLORS[0] : undefined, tension: .25, fill: false}]},
+    options, plugins: [bgPlugin, emptyPlugin],
+  };
+}
+// графики создаются при первом показе своей вкладки (в скрытой вкладке Chart.js не может измерить размер),
+// а полученные данные хранятся отдельно, чтобы их можно было применить в любой момент
+const charts = {}, lastData = {};
+function apply(id) {
+  const ch = charts[id], d = lastData[id];
+  if (ch && d) { ch.data.labels = d.labels; ch.data.datasets[0].data = d.values; ch.update(); }
+}
+function ensureTab(paneId) {
+  SPECS.filter(s => 'tab_' + s.tab === paneId).forEach(s => {
+    if (!charts[s.id]) { charts[s.id] = new Chart(document.getElementById('c_' + s.id), config(s, false)); apply(s.id); }
+  });
+}
+
+const err = document.getElementById('err');
+let requestNumber = 0;
+function setExportReady(ready) {
+  document.querySelectorAll('#pdf, .png').forEach(button => button.disabled = !ready);
+}
+async function load() {
+  const current = ++requestNumber;
+  setExportReady(false);
+  const q = new URLSearchParams({date_from: f_from.value, date_to: f_to.value});
+  try {
+    const r = await fetch('{{ url_for("analytics.data") }}?' + q);
+    const j = await r.json();
+    if (current !== requestNumber) return;
+    if (r.status === 400 && j.error) {
+      err.textContent = j.error;
+      err.classList.remove('d-none');
+      return;
+    }
+    if (!r.ok) throw new Error(j.error || r.status);
+    err.classList.add('d-none');
+    j.charts.forEach(c => { lastData[c.id] = c; apply(c.id); });
+    setExportReady(true);
+    document.getElementById('stamp').textContent = UI.updated + ': ' + j.updated;
+  } catch (e) {
+    if (current !== requestNumber) return;
+    err.textContent = UI.load_error + ': ' + e.message; err.classList.remove('d-none');
+  }
+}
+document.getElementById('period').onsubmit = event => { event.preventDefault(); load(); };
+['f_from', 'f_to'].forEach(id => document.getElementById(id).onchange = load);
+
+// обновление в реальном времени: периодический опрос сервера
+let timer = null;
+document.getElementById('auto').onchange = e => { clearInterval(timer); if (e.target.checked) timer = setInterval(load, 10000); };
+
+document.querySelectorAll('[data-bs-toggle=tab]').forEach(b =>
+  b.addEventListener('shown.bs.tab', () => ensureTab(b.dataset.bsTarget.slice(1))));
+ensureTab(document.querySelector('.tab-pane.active').id);
+
+// экспорт: PNG одного графика и PDF со всеми (по странице на график)
+document.querySelectorAll('.png').forEach(b => b.onclick = () => {
+  charts[b.dataset.id].update('none');
+  const a = document.createElement('a'); a.href = charts[b.dataset.id].toBase64Image('image/png'); a.download = b.dataset.id + '.png'; a.click();
+});
+document.getElementById('pdf').onclick = () => {
+  // для PDF строим временные графики фиксированного размера: так экспорт не зависит от того, какая вкладка открыта
+  const pdf = new window.jspdf.jsPDF({orientation: 'landscape', unit: 'mm', format: 'a4'});
+  SPECS.forEach((s, i) => {
+    const cv = document.createElement('canvas'); cv.width = 1100; cv.height = 500;
+    const ch = new Chart(cv, config(s, true)), src = lastData[s.id] || {labels: [], values: []};
+    ch.data.labels = [...src.labels]; ch.data.datasets[0].data = [...src.values]; ch.update('none');
+    if (i) pdf.addPage();
+    pdf.addImage(ch.toBase64Image('image/jpeg', 0.92), 'JPEG', 10, 10, 277, 277 * 500 / 1100);
+    ch.destroy();
+  });
+  pdf.save('analytics.pdf');
+};
+load();
+</script>
+{% endblock %}

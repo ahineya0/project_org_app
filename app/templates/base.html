@@ -46,6 +46,19 @@
           </ul>
         </li>
         {% endif %}
+        {% if analytics_tabs %}
+        <li class="nav-item dropdown">
+          <button class="nav-link dropdown-toggle" type="button"
+                  data-bs-toggle="dropdown" aria-expanded="false">
+            {{ 'Analytics' if lang == 'en' else 'Аналитика' }}
+          </button>
+          <ul class="dropdown-menu">
+            {% for key, name in analytics_tabs %}
+            <li><a class="dropdown-item" href="{{ url_for('analytics.index', tab=key) }}">{{ name }}</a></li>
+            {% endfor %}
+          </ul>
+        </li>
+        {% endif %}
         {% if is_admin %}
         <li class="nav-item dropdown">
           <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">{{ t('menu_admin') }}</a>

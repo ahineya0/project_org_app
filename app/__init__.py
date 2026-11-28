@@ -16,8 +16,8 @@ def create_app():
     app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
     app.teardown_appcontext(close_dbs)
 
-    from . import auth, main, tables, documents, admin
-    for module in (auth, main, tables, documents, admin):
+    from . import auth, main, tables, documents, admin, analytics;
+    for module in (auth, main, tables, documents, admin, analytics):
         app.register_blueprint(module.bp)
 
     @app.before_request
@@ -33,9 +33,10 @@ def create_app():
         ctx = dict(t=t, tt=table_title, tc=column_title, can=can, csrf_token=csrf_token,
                    lang=g.get("lang", "ru"), user=g.get("user"), is_admin=is_admin(),
                    theme="light", font_size=16, colorblind=False,
-                   ref_tables=[], data_tables=[], docs=[], can_sql=False)
+                   ref_tables=[], data_tables=[], docs=[], can_sql=False, analytics_tabs=[])
         u = g.get("user")
         if u:
+            from .analytics import available_tabs
             from .documents import available_docs, SQL_ROLES
             names = list_tables(app_db())
             readable = [n for n in names if can(n, "r")]
@@ -43,7 +44,8 @@ def create_app():
                        ref_tables=[n for n in readable if n in REFERENCE_TABLES],
                        data_tables=[n for n in readable if n not in REFERENCE_TABLES],
                        docs=available_docs(),
-                       can_sql=u["роль_код"] == "admin" or u["роль_код"] in SQL_ROLES)
+                       can_sql=u["роль_код"] == "admin" or u["роль_код"] in SQL_ROLES,
+                       analytics_tabs=available_tabs())
         return ctx
 
     @app.errorhandler(400)
