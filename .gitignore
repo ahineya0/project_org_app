@@ -1,0 +1,13 @@
+venv/
+.venv/
+env/
+
+.env
+.env.*
+!.env.example
+
+__pycache__/
+
+.vscode/
+
+app/static/vendor/bootstrap-icons-1.11.3
